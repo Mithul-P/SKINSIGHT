@@ -1,0 +1,32 @@
+# Render Blueprint for the SkinSight API (FastAPI + LangGraph agents + OpenCV).
+# The website is deployed separately on Vercel (see README > Deploy).
+services:
+  - type: web
+    name: skinsight-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      # Optional. With a Gemini key the three agents reason with Gemini; without one they
+      # use the built-in rule-based reasoners and the demo still works. Free key:
+      # https://aistudio.google.com/apikey
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      # Gemini calls allowed per visitor per hour before falling back to the rule-based agents
+      - key: LLM_PER_IP_PER_HOUR
+        value: "20"
+      # Your Vercel production URL, e.g. https://skinsight.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      # Vercel production and preview URLs for the skinsight project
+      - key: CORS_ORIGIN_REGEX
+        value: https://skinsight[a-z0-9-]*\.vercel\.app
