@@ -1,0 +1,5 @@
+# Only needed to train or run the real CNN (large downloads)
+torch>=2.0
+torchvision>=0.15
+pandas>=2.0
+pillow>=10
